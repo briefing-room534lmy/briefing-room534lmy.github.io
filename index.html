@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- 카카오톡 등에 붙여넣었을 때 보이는 제목과 설명 -->
+<title>브리핑 룸</title>
+<meta property="og:title" content="브리핑 룸">
+<meta property="og:description" content="뉴스 · 지역 현안 · 여론 · 법안을 한 화면에">
+<meta property="og:type" content="website">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center;color:#e8eef8;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:radial-gradient(circle at 50% 40%,rgba(63,208,255,.16),transparent 55%),repeating-linear-gradient(#0000 0 39px,rgba(63,208,255,.05) 39px 40px),#080b11}
+  .live{display:inline-block;padding:4px 14px;border:1px solid #2aa9d6;border-radius:99px;color:#3fd0ff;font-size:13px;font-weight:800;box-shadow:0 0 14px rgba(63,208,255,.3)}
+  h1{margin:18px 0 6px;font-size:clamp(40px,12vw,72px);font-weight:850;letter-spacing:-.04em;color:#fff;text-shadow:0 0 28px rgba(63,208,255,.45)}
+  p{margin:0;color:#8e9ab2;font-size:15px}
+  .bar{width:220px;height:3px;margin:28px auto;border-radius:3px;background:#1f2a3d;overflow:hidden}
+  .bar i{display:block;height:100%;background:#3fd0ff;animation:go 1.8s ease-out both}
+  @keyframes go{from{width:0}to{width:100%}}
+  a{display:inline-block;padding:12px 28px;border:1.5px solid #3fd0ff;border-radius:12px;color:#6fdcff;font-weight:800;text-decoration:none;background:rgba(63,208,255,.12)}
+  #dday{position:fixed;top:18px;left:18px;display:flex;align-items:center;gap:12px;padding:8px 16px;border:1.5px solid #ffcb52;border-radius:12px;box-shadow:0 0 18px rgba(255,203,82,.28);text-align:left;font-size:13px;line-height:1.4;font-weight:700}
+  #dday[hidden]{display:none}
+  #dday b{color:#ffcb52;font-size:28px;font-weight:850;line-height:1;text-shadow:0 0 12px rgba(255,203,82,.6)}
+  #help{margin-top:18px;font-size:13px;line-height:1.7}
+  @media(prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
+</style>
+</head>
+<body>
+<div id="dday" hidden><b></b><span></span></div>
+<main>
+  <span class="live">● LIVE</span>
+  <h1>브리핑 룸</h1>
+  <p>뉴스 · 지역 현안 · 여론 · 법안</p>
+  <div class="bar"><i></i></div>
+  <a id="go" href="#">들어가기</a>
+  <p id="help" hidden>화면이 넘어가지 않으면 오른쪽 아래 메뉴에서<br>‘다른 브라우저로 열기’를 눌러주세요.</p>
+</main>
+<script>
+// 앱 주소가 바뀌면 이 줄만 고치면 됨
+var APP = 'https://script.google.com/macros/s/AKfycbxCxhFPf3TV8hLLsFfqDSHmOl5HrJvXYPf73z7LMT0sBo8KAJxOug8rTZkXT4S40gj3/exec';
+var kakao = /KAKAOTALK/i.test(navigator.userAgent);
+// 카카오톡 안에서는 구글 로그인이 막히므로 휴대폰의 기본 브라우저로 엶
+var target = kakao ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent(APP) : APP;
+document.getElementById('go').href = target;
+document.getElementById('help').hidden = !kakao;
+setTimeout(function () { if (kakao) location.href = target; else location.replace(target); }, 1800);
+
+// 본회의 D-day (국회 열린국회정보의 본회의 일정)
+fetch('https://open.assembly.go.kr/portal/openapi/nekcaiymatialqlxr?Type=json&pIndex=1&pSize=5&UNIT_CD=100022')
+  .then(function (x) { return x.json(); })
+  .then(function (j) {
+    var now = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' });
+    var next = j.nekcaiymatialqlxr[1].row.filter(function (p) { return p.MEETTING_DATE >= now; }).pop();
+    if (!next) return;
+    var left = Math.round((Date.parse(next.MEETTING_DATE) - Date.parse(now)) / 864e5), box = document.getElementById('dday');
+    box.querySelector('b').textContent = left ? 'D-' + left : 'D-DAY';
+    box.querySelector('span').textContent = '본회의 ' + next.MEETTING_DATE.slice(5).replace('-', '.') + '. ' + (next.MEETTING_TIME || '');
+    box.hidden = false;
+  }).catch(function () {});
+</script>
+</body>
+</html>
